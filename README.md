@@ -9,24 +9,48 @@ Flux here (`apps/cypht.yaml`) and owns the internal name
 | Part | What |
 | --- | --- |
 | `cypht.yaml` | Cypht 2.15.0 (upstream image), one pod, Service and internal Ingress |
+| `keycloak_login/` | Our Cypht module: Sign in with buunk (mounted from a config map) |
+| `keycloak.sops.yaml` | Secret of the Keycloak client `cypht`, and the key for stored mailbox passwords |
 | `database.yaml` | Postgres `cypht-db`, 2 servers, backed up to S3 (`components/postgres` from hgd1-k8s) |
 
 ## Mail and login
 
-Mail is hosted at Migadu (MX of `buunk.org`); Cypht is only a client. You
-sign in with a Migadu mailbox address and its password: Cypht checks them
-against `imap.migadu.com:993` and sends through `smtp.migadu.com:465` with
-the same login. No accounts here or in Git.
+Mail is hosted at Migadu (MX of `buunk.org`); Cypht is only a client, and
+Migadu only takes the mailbox password (no OAuth). So login has two parts:
 
-Cypht has no Keycloak login, so it isn't public: who reaches it is decided
-by the Cloudflare Gateway rules for the hostname route `mail.buunk.org` on
-the tunnel `hgd1-internal` (hgd1-k8s, Internal access). For now that's only
-me (rule 1100).
+1. **Sign in with buunk** (Keycloak, realm `hgd1`, client `cypht`). Who
+   gets in: the client role `cypht-user` (group `admins` for now, set in
+   hgd1-k8s `platform/keycloak-realm/hgd1.yaml`) and a **verified
+   `@buunk.org` email**, which is the mailbox. A Keycloak email can't
+   point at someone else's mailbox without that mailbox's password.
+2. **The mailbox password, once.** The first time, Cypht asks for it,
+   checks it with a real IMAP login at `imap.migadu.com:993` and keeps it in
+   the table `keycloak_login`, encrypted with `login-key` and the Keycloak
+   user id. Later sign-ins use it without asking. If Migadu stops accepting
+   it (changed password), Cypht asks again.
+
+Then Cypht does its normal IMAP login with that password, so everything
+after is upstream behaviour: settings encrypted with the mailbox password,
+sending through `smtp.migadu.com:465` with the same login.
+
+The module is `deploy/keycloak_login/` (no patch, no own image): it replaces
+core's login handler and form, as upstream's `api_login` module does, and
+adds the pages `keycloak_login`, `keycloak_callback` and `keycloak_link`.
+The mailbox password form stays folded under the button, for when Keycloak
+is down.
+
+**Who can reach it at all:** it isn't public. The Cloudflare Gateway rules
+for the hostname route `mail.buunk.org` on the tunnel `hgd1-internal`
+(hgd1-k8s, Internal access) decide that. For now that's only me (rule 1100).
+
+**What the stored passwords risk:** the database plus `login-key` together
+give the mailbox passwords of people who signed in with buunk. Changing
+`login-key` makes everyone enter their password once more.
 
 ## State
 
 Mail, folders and flags stay at Migadu. Cypht's settings (preferences,
-extra accounts, contacts) and sessions are in `cypht-db`; extra account
+extra accounts, contacts), sessions and the stored mailbox passwords are in `cypht-db`; extra account
 passwords are encrypted with the user's login password. The pod has only
 an emptyDir for attachments being written. Cypht creates and migrates its
 tables on every start.

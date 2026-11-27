@@ -1,0 +1,35 @@
+# The keycloak_login module's secrets. client-secret: the Keycloak client
+# cypht (hgd1-k8s platform/keycloak-realm/client-cypht.sops.yaml has the same
+# value). login-key: encrypts the stored mailbox passwords (table
+# keycloak_login); changing it means everyone enters their password once more.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: cypht-keycloak
+stringData:
+    client-secret: ENC[AES256_GCM,data:gsSWR4ShjyFbL2sKLvXrx1/OPS9yAThT/qIl1uOCNlP/oLliOrVNxY4WWRuiA14=,iv:88nE7ZLanc4q3FtUz9C0oiT5m9xpBhqecFsc0wOo4EM=,tag:f2+HeJku2GHZjC5mxiFedw==,type:str]
+    login-key: ENC[AES256_GCM,data:Hufl7O+FBDiIQJj1IAz2vtWdnV8+L5atCviQFAYU6M5rqPdjTAL1LWRGzINW7M/BWcPzAlL7tGlYjXVm,iv:ozf8ki7v9VAU6VSoqDdDlRbuJEVEE6JLVDHDHaY3PUE=,tag:Nq15ueSP8OkIxqeofPC4BQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBaOWFjTW1FbnJWUlQrR2JV
+            TGdyUjB6cjJ2a2FIZ1ViTlFKL0NSNnlOdlZJCk52RGdYazZmUmdRcHJ3QUtsY1hy
+            encvbnFkMFN6aXdUeXVQSzJkUjdUbjQKLS0tIEhwQ0UwWUw3Z1ZQN2RJbXFYY0c2
+            Z2hHRFBmUkhLWFRoME5EbFFYZEl1ajAKoAGjkHbWfiQKqcGyLLonCdy0zzHZRLfE
+            QjA8Tv/eH14z0RHZTBPwrwWUIZOUczwUXUB4HJQbojuieh0XJ+zv1g==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1fharluqqx8n8clz5an6qte8hgqrkawjz6sy23humd2awzr0vq5tsvv6xgf
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBJRkFYMStKb2hDV0tKdUh5
+            NjRGU0cwZTlKYlhDMHlrd29XaDJscy9GbFJrCkdFVXE5RmQzMTFTbEJSYjN5NGtX
+            VWtuSkVnOWRWV29GNFVIY3IzZ2VHTTgKLS0tIDdtNzVVaTRBeHdmUHJHWmdIVDlU
+            anVLOFhtbWttZnZNUlUvVVI4bVpkdkkKyMxgiHV9kSF43Nxiwh+Hixkc4v66qTIy
+            JQTGxh9FrrmnuGr8Lg4oaVQzyXy1e+0nYZYVnzVuS7LM7Eg9U/YmRg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age14lsxk30xq82ywvkf4l8psk55a0tkls87qx3k6u0zllyjt9tpwawsdgycxx
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-11-27T19:46:50Z"
+    mac: ENC[AES256_GCM,data:TS4PyZAhqp6DVl0RmifV1VEH7Bx+BYK9R0xO4KtDy385tL5btR27VtKv+1Z2OhHk/Mi7LNHAtGfHZ/CvquoR2JwZowJTzkcGxkciikngLNkqNa9GWaO9n4Y2jthhXIEPpcplNOrKQObKJxqkGZDbkgZ6SVYEkpmfZiFg1aeb/Bw=,iv:ZN07r1CXXWi9Fkm0ODEB0jR2knYoLGLoQHzi8a/VeWE=,tag:AaDt2cHm4+blrDcIPqtKUw==,type:str]
+    version: 3.13.3

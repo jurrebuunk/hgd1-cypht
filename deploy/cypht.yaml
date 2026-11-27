@@ -1,9 +1,11 @@
 # Cypht (https://mail.buunk.org, over WARP only). People sign in with their
-# Migadu mailbox address and password: Cypht checks them against Migadu's
-# IMAP and sends with the same login through Migadu's SMTP. Mail stays at
-# Migadu; settings and sessions live in the database, so the pod keeps
-# nothing worth saving. One pod: Cypht has no login through Keycloak, so
-# who may reach it is decided by the Gateway rules (hgd1-k8s, Internal access).
+# buunk account (Keycloak, our module keycloak_login/): the first time Cypht
+# asks once for the Migadu mailbox password and keeps it encrypted, then
+# logs in to Migadu's IMAP with it and sends through Migadu's SMTP with the
+# same login. The mailbox password form stays as a fallback. Mail stays at
+# Migadu; settings, sessions and the stored passwords live in the database,
+# so the pod keeps nothing worth saving. Who may reach it at all is decided
+# by the Gateway rules (hgd1-k8s, Internal access).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -54,9 +56,21 @@ spec:
             # Requests come from the internal Traefik, whose pod address can
             # change between requests; that would log people out.
             - { name: DISABLE_IP_CHECK, value: "true" }
-            # Upstream's defaults without developer (debug pages).
+            # Upstream's defaults without developer (debug pages), and our
+            # keycloak_login last: it replaces core's login handler and form.
             - name: CYPHT_MODULES
-              value: core,contacts,local_contacts,feeds,imap,smtp,account,idle_timer,calendar,themes,nux,history,saved_searches,advanced_search,highlights,profiles,inline_message,imap_folders,keyboard_shortcuts,tags,brute_force
+              value: core,contacts,local_contacts,feeds,imap,smtp,account,idle_timer,calendar,themes,nux,history,saved_searches,advanced_search,highlights,profiles,inline_message,imap_folders,keyboard_shortcuts,tags,brute_force,keycloak_login
+            # Sign in with buunk (keycloak_login/modules.php): client cypht in
+            # the hgd1 realm (hgd1-k8s), role cypht-user, @buunk.org mailboxes.
+            - { name: KEYCLOAK_ISSUER, value: https://auth.buunk.org/realms/hgd1 }
+            - { name: KEYCLOAK_CLIENT_ID, value: cypht }
+            - { name: KEYCLOAK_REDIRECT_URI, value: "https://mail.buunk.org/?page=keycloak_callback" }
+            - { name: KEYCLOAK_ROLE, value: cypht-user }
+            - { name: KEYCLOAK_MAIL_DOMAIN, value: buunk.org }
+            - name: KEYCLOAK_CLIENT_SECRET
+              valueFrom: { secretKeyRef: { name: cypht-keycloak, key: client-secret } }
+            - name: KEYCLOAK_LOGIN_KEY
+              valueFrom: { secretKeyRef: { name: cypht-keycloak, key: login-key } }
           # Database setup and the site build run before nginx listens.
           startupProbe:
             httpGet: { path: /, port: 80 }
@@ -73,9 +87,14 @@ spec:
           volumeMounts:
             # Attachments of messages being written; temporary.
             - { name: attachments, mountPath: /var/lib/hm3/attachments }
+            # Our module, next to upstream's (the entrypoint builds the site
+            # from CYPHT_MODULES on every start).
+            - { name: keycloak-login, mountPath: /usr/local/share/cypht/modules/keycloak_login, readOnly: true }
       volumes:
         - name: attachments
           emptyDir: {}
+        - name: keycloak-login
+          configMap: { name: cypht-keycloak-login }
 ---
 apiVersion: v1
 kind: Service

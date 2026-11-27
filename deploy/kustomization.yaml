@@ -7,8 +7,13 @@ namespace: cypht
 resources:
   - namespace.yaml
   - database.yaml
+  - keycloak.sops.yaml
   - cypht.yaml
 components:
   - ../components/postgres
   # Pods reach the cluster and the internet (Migadu), nothing on the site.
   - ../components/egress/default
+# The keycloak_login module (a change rolls the pod).
+configMapGenerator:
+  - name: cypht-keycloak-login
+    files: [keycloak_login/setup.php, keycloak_login/modules.php]
