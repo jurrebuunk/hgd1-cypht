@@ -56,6 +56,10 @@ spec:
             # Requests come from the internal Traefik, whose pod address can
             # change between requests; that would log people out.
             - { name: DISABLE_IP_CHECK, value: "true" }
+            # TLS ends at Traefik, so Cypht sees http and would leave Secure
+            # off its cookies; php-fpm passes this to $_SERVER (nginx only
+            # sets HTTPS when it has TLS itself).
+            - { name: HTTPS, value: "on" }
             # Upstream's defaults without developer (debug pages), and our
             # keycloak_login last: it replaces core's login handler and form.
             - name: CYPHT_MODULES
