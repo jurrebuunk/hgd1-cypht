@@ -9,37 +9,22 @@
 if (!defined('DEBUG_MODE')) { die(); }
 
 /**
- * Core's load_theme, with Flatwork in the list
+ * Add Flatwork to the custom themes (the site setting config/themes.php
+ * fills), which the themes module adds to its list
  * @subpackage flatwork_theme/handler
  */
-class Hm_Handler_flatwork_load_theme extends Hm_Handler_Module {
+class Hm_Handler_flatwork_register extends Hm_Handler_Module {
     public function process() {
-        $theme = $this->user_config->get('theme_setting', DEFAULT_THEME);
-        $themes = array('flatwork' => 'Flatwork') + custom_themes($this->config, hm_themes());
-        if ($theme == 'hn') {
-            $this->user_config->set('list_style', 'news_style');
+        $custom = $this->config->get('theme', array());
+        if (!is_array($custom)) {
+            $custom = array();
         }
-        $this->out('themes', $themes);
-        $this->out('theme', $theme);
-    }
-}
-
-/**
- * Bootstrap (Cypht's default theme file) under Flatwork; other themes as
- * upstream
- * @subpackage flatwork_theme/output
- */
-class Hm_Output_flatwork_theme_base extends Hm_Output_Module {
-    protected function output() {
-        $theme = $this->get('theme');
-        if (!$theme || !in_array($theme, array_keys($this->get('themes', array())), true)) {
-            return '';
+        $list = array_key_exists('theme', $custom) && is_array($custom['theme']) ? $custom['theme'] : array();
+        if (!in_array('flatwork|Flatwork', $list, true)) {
+            $list[] = 'flatwork|Flatwork';
         }
-        if ($theme == 'flatwork') {
-            $theme = 'default';
-        }
-        $theme = $this->html_safe($theme);
-        return '<link href="'.ASSETS_THEMES_ROOT.'modules/themes/assets/'.$theme.'/css/'.$theme.'.css?v='.CACHE_ID.'" media="all" rel="stylesheet" type="text/css" />';
+        $custom['theme'] = $list;
+        $this->config->set('theme', $custom);
     }
 }
 

@@ -20,7 +20,7 @@ configMapGenerator:
 # The flatwork_theme module, and its fonts (binary, in a map of their own;
 # both mounted together in cypht.yaml).
   - name: cypht-flatwork-theme
-    files: [flatwork_theme/setup.php, flatwork_theme/modules.php, flatwork_theme/flatwork.css]
+    files: [flatwork_theme/setup.php, flatwork_theme/modules.php, flatwork_theme/flatwork.css, flatwork_theme/bootstrap.css]
   - name: cypht-flatwork-fonts
     files:
       - flatwork_theme/fonts/geist-400.woff2

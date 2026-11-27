@@ -108,6 +108,7 @@ spec:
             # Our theme, with its stylesheet and fonts under assets/ (copied
             # into the site on start).
             - { name: flatwork-theme, mountPath: /usr/local/share/cypht/modules/flatwork_theme, readOnly: true }
+            - { name: flatwork-theme, mountPath: /usr/local/share/cypht/modules/themes/assets/flatwork/css/flatwork.css, subPath: bootstrap.css, readOnly: true }
             # nginx, php-fpm and PHP settings over the image's (runtime/).
             - { name: runtime, mountPath: /etc/nginx/nginx.conf, subPath: nginx.conf, readOnly: true }
             - { name: runtime, mountPath: /usr/local/etc/php-fpm.d/zz-hgd1.conf, subPath: php-fpm-pool.conf, readOnly: true }
@@ -131,6 +132,7 @@ spec:
                     - { key: setup.php, path: setup.php }
                     - { key: modules.php, path: modules.php }
                     - { key: flatwork.css, path: assets/flatwork.css }
+                    - { key: bootstrap.css, path: bootstrap.css }
               - configMap:
                   name: cypht-flatwork-fonts
                   items:

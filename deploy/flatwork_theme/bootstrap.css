@@ -1,0 +1,5 @@
+/* Flatwork theme file (hgd1-cypht): Bootstrap, as under the default theme;
+ * the look is modules/flatwork_theme/assets/flatwork.css, loaded after
+ * site.css. Cypht strips lines that start with @import when it builds theme
+ * files, hence the space. */
+ @import url("../../default/css/default.css");

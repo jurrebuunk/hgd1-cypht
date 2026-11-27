@@ -12,10 +12,10 @@ if (!defined('DEBUG_MODE')) { die(); }
 handler_source('flatwork_theme');
 output_source('flatwork_theme');
 
-/* The theme list with Flatwork added, and for Flatwork plain Bootstrap
- * underneath (it has no Bootswatch file of its own). */
-replace_module('handler', 'load_theme', 'flatwork_load_theme');
-replace_module('output', 'theme_css', 'flatwork_theme_base');
+/* Flatwork as a custom theme, before the themes module reads the list. Its
+ * own theme file (bootstrap.css, mounted at themes/assets/flatwork) only
+ * brings Bootstrap; the look is flatwork.css below. */
+add_module_to_all_pages('handler', 'flatwork_register', true, 'flatwork_theme', 'load_theme', 'before');
 
 /* Our stylesheet after site.css, so it wins over Cypht's own rules; also on
  * the login page (not logged in). */
