@@ -145,27 +145,27 @@ class Hm_Handler_keycloak_login extends Hm_Handler_login {
 
     /**
      * The normal login (core handler, IMAP auth against Migadu) with the
-     * mailbox and its password, then the same steps a password login takes;
-     * home on success. $on_success runs before the session is closed.
+     * mailbox and its password, as if they were posted. On success the rest
+     * of the page's handlers run as after a password login (user settings,
+     * the Migadu account, the idle timer: without its start time the next
+     * request logs you out) and the dispatcher then redirects home.
+     * $on_success runs right after the IMAP login worked.
      */
     private function imap_login($email, $password, $on_success = null) {
         $this->request->post = array('username' => $email, 'password' => $password);
         // The credentials come from Keycloak and our table, not a posted form.
         $this->validate_request = false;
         parent::process();
-        $this->request->post = array();
         if (!$this->session->is_active()) {
+            $this->request->post = array();
             return false;
         }
         if ($on_success) {
             $on_success();
         }
         Hm_Request_Key::load($this->session, $this->request, true);
-        $this->user_config->load($email, $password);
-        $this->session->set('user_data', $this->user_config->dump());
-        $this->session->end();
         $this->clear_cookie();
-        Hm_Dispatch::page_redirect($this->build_page_url('home'));
+        $this->out('redirect_url', $this->build_page_url('home'));
         return true;
     }
 
