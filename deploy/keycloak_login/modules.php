@@ -209,7 +209,9 @@ class Hm_Handler_keycloak_login extends Hm_Handler_login {
 
 /**
  * The login form with "Sign in with buunk" first; the mailbox password form
- * stays below it, folded, for when Keycloak is down.
+ * stays below it, folded, for when Keycloak is down. data-external: a full
+ * page load, not Cypht's in-page navigation (a fetch can't follow the
+ * redirect to Keycloak).
  * @subpackage keycloak_login/output
  */
 class Hm_Output_keycloak_login_form extends Hm_Output_login {
@@ -222,7 +224,7 @@ class Hm_Output_keycloak_login_form extends Hm_Output_login {
                 <div class="card-body">
                     <p class="text-center"><img class="w-50" src="'.WEB_ROOT.'modules/core/assets/images/logo_dark.svg" alt="Cypht"></p>
                     <div class="d-grid mt-5">
-                        <a class="btn btn-primary btn-lg" href="'.$this->html_safe($this->build_page_url('keycloak_login')).'">'.$this->trans('Sign in with buunk').'</a>
+                        <a class="btn btn-primary btn-lg" data-external="1" href="'.$this->html_safe($this->build_page_url('keycloak_login')).'">'.$this->trans('Sign in with buunk').'</a>
                     </div>
                     <details class="mt-4">
                         <summary class="text-muted">'.$this->trans('Sign in with a mailbox password').'</summary>
