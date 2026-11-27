@@ -10,6 +10,8 @@ Flux here (`apps/cypht.yaml`) and owns the internal name
 | --- | --- |
 | `cypht.yaml` | Cypht 2.15.0 (upstream image), one pod, Service and internal Ingress |
 | `keycloak_login/` | Our Cypht module: Sign in with buunk (mounted from a config map) |
+| `flatwork_theme/` | Our Cypht module: the Flatwork theme, the default |
+| `runtime/` | nginx, php-fpm and PHP settings over the image's |
 | `keycloak.sops.yaml` | Secret of the Keycloak client `cypht`, and the key for stored mailbox passwords |
 | `database.yaml` | Postgres `cypht-db`, 2 servers, backed up to S3 (`components/postgres` from hgd1-k8s) |
 
@@ -46,6 +48,26 @@ for the hostname route `mail.buunk.org` on the tunnel `hgd1-internal`
 **What the stored passwords risk:** the database plus `login-key` together
 give the mailbox passwords of people who signed in with buunk. Changing
 `login-key` makes everyone enter their password once more.
+
+## Theme
+
+`flatwork_theme/` is the [flatwork-saas](https://github.com/jurrebuunk/flatwork-ui)
+design system laid over Cypht's own markup (no template changes): light,
+or dark when the system is dark. `flatwork.css` loads after Cypht's
+`site.css`; Bootstrap Icons are drawn as Material Symbols Rounded; the
+fonts are self-hosted copies from flatwork-ui (`fonts/`, licences there).
+Flatwork is a custom theme (the handler in `modules.php`) and the default
+(`DEFAULT_SETTING_THEME`); its theme file `bootstrap.css` only imports
+Cypht's default (Bootstrap). The fonts are a config map of their own,
+close to the 1 MiB limit: add fonts elsewhere.
+
+## Runtime
+
+`runtime/` replaces the image's defaults: 10 php-fpm workers (~45 MiB
+each, memory limit 768Mi), Xdebug off, and timeouts that run short to
+long: IMAP/SMTP reads 20s, a PHP request 50s (slowlog from 10s), nginx
+55s. Readiness is php-fpm's ping on port 8080 (not in the Service), so
+the pod goes unready only when no worker is free.
 
 ## State
 
