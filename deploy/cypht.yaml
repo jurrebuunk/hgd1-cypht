@@ -60,10 +60,13 @@ spec:
             # off its cookies; php-fpm passes this to $_SERVER (nginx only
             # sets HTTPS when it has TLS itself).
             - { name: HTTPS, value: "on" }
-            # Upstream's defaults without developer (debug pages), and our
-            # keycloak_login last: it replaces core's login handler and form.
+            # Upstream's defaults without developer (debug pages), and ours
+            # last: keycloak_login replaces core's login handler and form,
+            # flatwork_theme adds the Flatwork theme (after themes).
             - name: CYPHT_MODULES
-              value: core,contacts,local_contacts,feeds,imap,smtp,account,idle_timer,calendar,themes,nux,history,saved_searches,advanced_search,highlights,profiles,inline_message,imap_folders,keyboard_shortcuts,tags,brute_force,keycloak_login
+              value: core,contacts,local_contacts,feeds,imap,smtp,account,idle_timer,calendar,themes,nux,history,saved_searches,advanced_search,highlights,profiles,inline_message,imap_folders,keyboard_shortcuts,tags,brute_force,keycloak_login,flatwork_theme
+            # Flatwork until someone picks another theme in Settings.
+            - { name: DEFAULT_SETTING_THEME, value: flatwork }
             # Sign in with buunk (keycloak_login/modules.php): client cypht in
             # the hgd1 realm (hgd1-k8s), role cypht-user, @buunk.org mailboxes.
             - { name: KEYCLOAK_ISSUER, value: https://auth.buunk.org/realms/hgd1 }
@@ -102,6 +105,9 @@ spec:
             # Our module, next to upstream's (the entrypoint builds the site
             # from CYPHT_MODULES on every start).
             - { name: keycloak-login, mountPath: /usr/local/share/cypht/modules/keycloak_login, readOnly: true }
+            # Our theme, with its stylesheet and fonts under assets/ (copied
+            # into the site on start).
+            - { name: flatwork-theme, mountPath: /usr/local/share/cypht/modules/flatwork_theme, readOnly: true }
             # nginx, php-fpm and PHP settings over the image's (runtime/).
             - { name: runtime, mountPath: /etc/nginx/nginx.conf, subPath: nginx.conf, readOnly: true }
             - { name: runtime, mountPath: /usr/local/etc/php-fpm.d/zz-hgd1.conf, subPath: php-fpm-pool.conf, readOnly: true }
@@ -116,6 +122,24 @@ spec:
           configMap: { name: cypht-keycloak-login }
         - name: runtime
           configMap: { name: cypht-runtime }
+        - name: flatwork-theme
+          projected:
+            sources:
+              - configMap:
+                  name: cypht-flatwork-theme
+                  items:
+                    - { key: setup.php, path: setup.php }
+                    - { key: modules.php, path: modules.php }
+                    - { key: flatwork.css, path: assets/flatwork.css }
+              - configMap:
+                  name: cypht-flatwork-fonts
+                  items:
+                    - { key: geist-400.woff2, path: assets/fonts/geist-400.woff2 }
+                    - { key: geist-500.woff2, path: assets/fonts/geist-500.woff2 }
+                    - { key: geist-600.woff2, path: assets/fonts/geist-600.woff2 }
+                    - { key: plex-mono-400.woff2, path: assets/fonts/plex-mono-400.woff2 }
+                    - { key: material-symbols-rounded.woff2, path: assets/fonts/material-symbols-rounded.woff2 }
+                    - { key: LICENSE.md, path: assets/fonts/LICENSE.md }
 ---
 apiVersion: v1
 kind: Service

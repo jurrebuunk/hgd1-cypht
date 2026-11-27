@@ -17,6 +17,18 @@ components:
 configMapGenerator:
   - name: cypht-keycloak-login
     files: [keycloak_login/setup.php, keycloak_login/modules.php]
+# The flatwork_theme module, and its fonts (binary, in a map of their own;
+# both mounted together in cypht.yaml).
+  - name: cypht-flatwork-theme
+    files: [flatwork_theme/setup.php, flatwork_theme/modules.php, flatwork_theme/flatwork.css]
+  - name: cypht-flatwork-fonts
+    files:
+      - flatwork_theme/fonts/geist-400.woff2
+      - flatwork_theme/fonts/geist-500.woff2
+      - flatwork_theme/fonts/geist-600.woff2
+      - flatwork_theme/fonts/plex-mono-400.woff2
+      - flatwork_theme/fonts/material-symbols-rounded.woff2
+      - flatwork_theme/fonts/LICENSE.md
 # nginx, php-fpm and PHP settings over the image's (runtime/; a change rolls
 # the pod).
   - name: cypht-runtime
