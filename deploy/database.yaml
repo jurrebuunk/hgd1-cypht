@@ -1,0 +1,12 @@
+# Cypht's Postgres: settings and sessions (mail stays at Migadu). Two servers
+# on different hosts, backed up to s3://pg-backups/cypht-db/ (from
+# components/postgres in hgd1-k8s). Cypht creates its tables itself on start.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: cypht-db
+spec:
+  instances: 2
+  storage: { size: 2Gi }
+  bootstrap:
+    initdb: { database: cypht, owner: cypht }

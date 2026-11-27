@@ -1,0 +1,106 @@
+# Cypht (https://mail.buunk.org, over WARP only). People sign in with their
+# Migadu mailbox address and password: Cypht checks them against Migadu's
+# IMAP and sends with the same login through Migadu's SMTP. Mail stays at
+# Migadu; settings and sessions live in the database, so the pod keeps
+# nothing worth saving. One pod: Cypht has no login through Keycloak, so
+# who may reach it is decided by the Gateway rules (hgd1-k8s, Internal access).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cypht
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: cypht }
+  template:
+    metadata:
+      labels: { app: cypht }
+    spec:
+      containers:
+        # Upstream's image. It starts as root: the entrypoint chowns its data
+        # folders, writes the site into /usr/local/share/cypht and creates or
+        # migrates the tables before nginx and php-fpm start (as www-data).
+        - name: cypht
+          image: cypht/cypht:2.15.0@sha256:3ba9247d42aa2906ab94eb49cf72bcef5914fe1b89e833d5a95b2644a9677c18
+          ports: [{ containerPort: 80 }]
+          env:
+            # Login against Migadu's IMAP; that account is added on first login.
+            - { name: AUTH_TYPE, value: IMAP }
+            - { name: IMAP_AUTH_NAME, value: Migadu }
+            - { name: IMAP_AUTH_SERVER, value: imap.migadu.com }
+            - { name: IMAP_AUTH_PORT, value: "993" }
+            - { name: IMAP_AUTH_TLS, value: "true" }
+            # Sending with the login's credentials.
+            - { name: DEFAULT_SMTP_NAME, value: Migadu }
+            - { name: DEFAULT_SMTP_SERVER, value: smtp.migadu.com }
+            - { name: DEFAULT_SMTP_PORT, value: "465" }
+            - { name: DEFAULT_SMTP_TLS, value: "true" }
+            - { name: AUTO_CREATE_PROFILE, value: "true" }
+            # Settings and sessions in Postgres, not on the pod.
+            - { name: USER_CONFIG_TYPE, value: DB }
+            - { name: SESSION_TYPE, value: DB }
+            - { name: DB_CONNECTION_TYPE, value: host }
+            - { name: DB_DRIVER, value: pgsql }
+            - { name: DB_HOST, value: cypht-db-rw }
+            - { name: DB_PORT, value: "5432" }
+            - { name: DB_NAME, value: cypht }
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: cypht-db-app, key: username } }
+            - name: DB_PASS
+              valueFrom: { secretKeyRef: { name: cypht-db-app, key: password } }
+            # The image's .env turns these on for 127.0.0.1, where nothing runs.
+            - { name: ENABLE_REDIS, value: "false" }
+            - { name: ENABLE_MEMCACHED, value: "false" }
+            # Requests come from the internal Traefik, whose pod address can
+            # change between requests; that would log people out.
+            - { name: DISABLE_IP_CHECK, value: "true" }
+            # Upstream's defaults without developer (debug pages).
+            - name: CYPHT_MODULES
+              value: core,contacts,local_contacts,feeds,imap,smtp,account,idle_timer,calendar,themes,nux,history,saved_searches,advanced_search,highlights,profiles,inline_message,imap_folders,keyboard_shortcuts,tags,brute_force
+          # Database setup and the site build run before nginx listens.
+          startupProbe:
+            httpGet: { path: /, port: 80 }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            # Attachments of messages being written; temporary.
+            - { name: attachments, mountPath: /var/lib/hm3/attachments }
+      volumes:
+        - name: attachments
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cypht
+spec:
+  selector: { app: cypht }
+  ports: [{ port: 80, targetPort: 80 }]
+---
+# Internal Traefik only (hgd1-k8s): reached through the tunnel hgd1-internal.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cypht
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: internal
+  tls:
+    - hosts: [mail.buunk.org]
+      secretName: cypht-tls
+  rules:
+    - host: mail.buunk.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: cypht, port: { number: 80 } } }
