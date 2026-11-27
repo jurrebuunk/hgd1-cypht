@@ -24,7 +24,7 @@ spec:
         # migrates the tables before nginx and php-fpm start (as www-data).
         - name: cypht
           image: cypht/cypht:2.15.0@sha256:3ba9247d42aa2906ab94eb49cf72bcef5914fe1b89e833d5a95b2644a9677c18
-          ports: [{ containerPort: 80 }]
+          ports: [{ containerPort: 80 }, { name: health, containerPort: 8080 }]
           env:
             # Login against Migadu's IMAP; that account is added on first login.
             - { name: AUTH_TYPE, value: IMAP }
@@ -75,17 +75,25 @@ spec:
               valueFrom: { secretKeyRef: { name: cypht-keycloak, key: client-secret } }
             - name: KEYCLOAK_LOGIN_KEY
               valueFrom: { secretKeyRef: { name: cypht-keycloak, key: login-key } }
-          # Database setup and the site build run before nginx listens.
+          # Database setup and the site build run before nginx listens; the
+          # first page proves the whole chain (nginx, PHP, database).
           startupProbe:
             httpGet: { path: /, port: 80 }
             periodSeconds: 5
             failureThreshold: 60
+          # php-fpm's ping through nginx's health port (runtime/nginx.conf):
+          # fails when every worker is busy, i.e. when mail can't be served.
+          # Three misses in a row (30s), so one slow moment doesn't count.
           readinessProbe:
-            httpGet: { path: /, port: 80 }
+            httpGet: { path: /ready, port: 8080 }
             periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          # 10 PHP workers of ~45 MiB (runtime/php-fpm-pool.conf), nginx,
+          # supervisord, and room for a worker on a large message.
           resources:
-            requests: { cpu: 50m, memory: 128Mi }
-            limits: { memory: 512Mi }
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { memory: 768Mi }
           securityContext:
             allowPrivilegeEscalation: false
           volumeMounts:
@@ -94,11 +102,20 @@ spec:
             # Our module, next to upstream's (the entrypoint builds the site
             # from CYPHT_MODULES on every start).
             - { name: keycloak-login, mountPath: /usr/local/share/cypht/modules/keycloak_login, readOnly: true }
+            # nginx, php-fpm and PHP settings over the image's (runtime/).
+            - { name: runtime, mountPath: /etc/nginx/nginx.conf, subPath: nginx.conf, readOnly: true }
+            - { name: runtime, mountPath: /usr/local/etc/php-fpm.d/zz-hgd1.conf, subPath: php-fpm-pool.conf, readOnly: true }
+            - { name: runtime, mountPath: /usr/local/etc/php/conf.d/zz-hgd1.ini, subPath: php.ini, readOnly: true }
+            # Both files the image loads Xdebug from, emptied.
+            - { name: runtime, mountPath: /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini, subPath: xdebug.ini, readOnly: true }
+            - { name: runtime, mountPath: /usr/local/etc/php/conf.d/xdebug.ini, subPath: xdebug.ini, readOnly: true }
       volumes:
         - name: attachments
           emptyDir: {}
         - name: keycloak-login
           configMap: { name: cypht-keycloak-login }
+        - name: runtime
+          configMap: { name: cypht-runtime }
 ---
 apiVersion: v1
 kind: Service

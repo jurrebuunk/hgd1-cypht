@@ -17,3 +17,11 @@ components:
 configMapGenerator:
   - name: cypht-keycloak-login
     files: [keycloak_login/setup.php, keycloak_login/modules.php]
+# nginx, php-fpm and PHP settings over the image's (runtime/; a change rolls
+# the pod).
+  - name: cypht-runtime
+    files:
+      - runtime/nginx.conf
+      - runtime/php-fpm-pool.conf
+      - runtime/php.ini
+      - runtime/xdebug.ini
