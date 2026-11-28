@@ -767,11 +767,14 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
 .msg_text > .container-fluid { padding: 20px 24px !important; margin: 0; color: var(--fw-text) !important; }
 
 /* Headers: a two-column list. */
+/* Cypht's All headers / Small headers toggle shows and hides the two sets
+ * (and the two buttons) with inline display; follow it. */
+.msg_text .small_header { display: grid !important; }
 .msg_text .long_header { display: none; }
-.msg_text .small_header,
-.msg_text .long_header[style*="display: block"], .msg_text .long_header[style*="display: flex"], .msg_text .long_header[style*="display: grid"] {
-  display: grid !important;
-}
+.msg_text .long_header[style*="display"]:not([style*="none"]) { display: grid !important; }
+.msg_text .small_header[style*="none"] { display: none !important; }
+.msg_actions .small_headers { display: none; }
+.msg_actions .small_headers[style*="display"]:not([style*="none"]) { display: inline-flex !important; }
 .msg_text .small_header, .msg_text .long_header {
   grid-template-columns: 120px minmax(0, 1fr);
   margin: 0 !important; padding: 0 !important;
