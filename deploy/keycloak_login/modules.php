@@ -231,14 +231,12 @@ class Hm_Handler_keycloak_login extends Hm_Handler_login {
 class Hm_Handler_keycloak_autosave extends Hm_Handler_Module {
     public function process() {
         $mark = $this->session->get('keycloak_autosave', false);
-        error_log('keycloak_autosave: mark='.(is_array($mark) ? 'yes' : 'no').' changed='.count((array) $this->session->get('changed_settings', array())));
         if (!is_array($mark) || !$this->session->get('changed_settings', array())) {
             return;
         }
         $c = keycloak_login_config();
         $user = $this->session->get('username', false);
         $password = $user ? keycloak_login_stored($this->config, $c, (string) $mark['sub'], mb_strtolower($user)) : false;
-        error_log('keycloak_autosave: user='.($user ? 'yes' : 'no').' stored='.($password === false ? 'no' : 'yes').' match='.($password !== false && hash_equals((string) $mark['check'], keycloak_login_password_check($c, (string) $mark['sub'], $password)) ? 'yes' : 'no'));
         if ($password === false || !hash_equals((string) $mark['check'], keycloak_login_password_check($c, (string) $mark['sub'], $password))) {
             return;
         }
