@@ -852,7 +852,14 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
 .msg_actions .reply_all_link.disabled_link { display: none; }
 .msg_actions .hide { display: none !important; }
 
-/* Body. */
+/* Body: always light, also in dark mode, because most mail is written for a
+ * white page (dark text, no background of its own). The light tokens are
+ * set again inside it. */
+.msg_text .msg_text_inner {
+  --fw-heading: #1b1818; --fw-text: #3a3535; --fw-muted: #625c5c;
+  --fw-link: #3f5961; --fw-border-strong: #d3cdcd; --fw-surface: #ffffff;
+  background: #ffffff !important; color-scheme: light;
+}
 .msg_text .msg_text_inner {
   padding: 28px 32px; font-size: 14px; line-height: 1.6; color: var(--fw-text);
   font-family: var(--fw-font); /* Cypht sets monospace on .msg_text */
