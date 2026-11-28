@@ -23,6 +23,10 @@ setup_base_page('keycloak_link', 'core');
 replace_module('handler', 'login', 'keycloak_login');
 replace_module('output', 'login', 'keycloak_login_form');
 
+/* Save settings with the stored mailbox password (no Save page), right after
+ * the session's settings are loaded, on every page and background request. */
+add_module_to_all_pages('handler', 'keycloak_autosave', true, 'keycloak_login', 'load_user_data', 'after', true);
+
 return array(
     'allowed_pages' => array('keycloak_login', 'keycloak_callback', 'keycloak_link'),
     'allowed_get' => array(

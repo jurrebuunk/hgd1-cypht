@@ -92,7 +92,7 @@ class Hm_Handler_keycloak_login extends Hm_Handler_login {
         }
         $sub = (string) $claims['sub'];
         $password = keycloak_login_stored($this->config, $c, $sub, $email);
-        if ($password !== false && $this->imap_login($email, $password)) {
+        if ($password !== false && $this->imap_login($email, $password, $sub)) {
             return;
         }
         $this->set_cookie(array('step' => 'link', 'sub' => $sub, 'email' => $email,
@@ -118,7 +118,7 @@ class Hm_Handler_keycloak_login extends Hm_Handler_login {
             if (!hash_equals($token, (string) ($post['keycloak_token'] ?? ''))) {
                 $error = 'The form expired. Please try again.';
             }
-            elseif ($password !== '' && $this->imap_login($pending['email'], $password, function () use ($c, $pending, $password) {
+            elseif ($password !== '' && $this->imap_login($pending['email'], $password, $pending['sub'], function () use ($c, $pending, $password) {
                 keycloak_login_store($this->config, $c, $pending['sub'], $pending['email'], $password);
             })) {
                 return;
@@ -151,7 +151,7 @@ class Hm_Handler_keycloak_login extends Hm_Handler_login {
      * request logs you out) and the dispatcher then redirects home.
      * $on_success runs right after the IMAP login worked.
      */
-    private function imap_login($email, $password, $on_success = null) {
+    private function imap_login($email, $password, $sub, $on_success = null) {
         $this->request->post = array('username' => $email, 'password' => $password);
         // The credentials come from Keycloak and our table, not a posted form.
         $this->validate_request = false;
@@ -163,6 +163,10 @@ class Hm_Handler_keycloak_login extends Hm_Handler_login {
         if ($on_success) {
             $on_success();
         }
+        // For keycloak_autosave: who this is, and which password the
+        // settings are encrypted with (a keyed hash, not the password).
+        $this->session->set('keycloak_autosave', array('sub' => $sub,
+            'check' => keycloak_login_password_check(keycloak_login_config(), $sub, $password)));
         Hm_Request_Key::load($this->session, $this->request, true);
         $this->clear_cookie();
         $this->out('redirect_url', $this->build_page_url('home'));
@@ -214,6 +218,37 @@ class Hm_Handler_keycloak_login extends Hm_Handler_login {
  * redirect to Keycloak).
  * @subpackage keycloak_login/output
  */
+/**
+ * Save settings without asking for the password, for sessions started with
+ * Sign in with buunk. Cypht keeps changes in the session until they're saved
+ * with the login password (the Save page); we have that password stored, so
+ * changes pending from earlier requests are saved at the start of the next
+ * one (Cypht polls, so within moments; also before a logout). Only with the
+ * password the session logged in with: settings saved under another one
+ * couldn't be read at the next login.
+ * @subpackage keycloak_login/handler
+ */
+class Hm_Handler_keycloak_autosave extends Hm_Handler_Module {
+    public function process() {
+        $mark = $this->session->get('keycloak_autosave', false);
+        if (!is_array($mark) || !$this->session->get('changed_settings', array())) {
+            return;
+        }
+        $c = keycloak_login_config();
+        $user = $this->session->get('username', false);
+        $password = $user ? keycloak_login_stored($this->config, $c, (string) $mark['sub'], mb_strtolower($user)) : false;
+        if ($password === false || !hash_equals((string) $mark['check'], keycloak_login_password_check($c, (string) $mark['sub'], $password))) {
+            return;
+        }
+        try {
+            $this->user_config->save($user, $password);
+            $this->session->set('changed_settings', array());
+        } catch (Exception $e) {
+            Hm_Msgs::add('Could not save settings: '.$e->getMessage(), 'warning');
+        }
+    }
+}
+
 class Hm_Output_keycloak_login_form extends Hm_Output_login {
     protected function output() {
         if ($this->get('router_login_state') || $this->get('fancy_login_allowed')) {
@@ -364,6 +399,16 @@ function keycloak_login_stored($config, $c, $sub, $email) {
         return false;
     }
     return Hm_Crypt::plaintext($row['secret'], $c['key'].'|'.$sub);
+}}
+
+/**
+ * A keyed hash of a mailbox password, to tell later whether the stored one is
+ * still the one a session logged in with.
+ * @subpackage keycloak_login/functions
+ */
+if (!hm_exists('keycloak_login_password_check')) {
+function keycloak_login_password_check($c, $sub, $password) {
+    return hash_hmac('sha256', 'autosave|'.$sub.'|'.$password, $c['key']);
 }}
 
 /**
