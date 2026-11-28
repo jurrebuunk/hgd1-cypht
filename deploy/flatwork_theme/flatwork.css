@@ -845,9 +845,11 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
 }
 .msg_actions .all_headers:hover, .msg_actions .small_headers:hover, .msg_actions #show_message_source:hover { background: var(--fw-surface-2) !important; color: var(--fw-heading) !important; }
 .msg_actions #show_message_source { order: 99; }
-/* Show Source sits in the action row in Cypht; push it with the header links. */
-.msg_actions > div:nth-child(2) { flex: 1; }
-.msg_actions > div:nth-child(2) > #show_message_source { margin-left: auto; }
+/* One row: the action buttons (their wrapper flattened), then All headers
+ * and Show Source on the right. */
+.msg_actions > div:nth-child(2), .msg_actions #extra-header-buttons { display: contents !important; }
+.msg_actions > div:first-child { order: 98; }
+.msg_actions #show_message_source { order: 99; }
 .msg_actions .reply_all_link.disabled_link { display: none; }
 .msg_actions .hide { display: none !important; }
 
