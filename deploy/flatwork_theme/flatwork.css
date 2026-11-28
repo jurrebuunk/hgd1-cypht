@@ -1067,3 +1067,9 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
 /* ---------- Hidden: Contacts (kept for address suggestions) ---------- */
 
 .folder_list .menu_contacts, .folder_list .menu_calendar { display: none !important; }
+.compose_form .compose_container input:focus, .compose_form .compose_container input:focus-visible,
+.compose_form .compose_subject:focus-visible, .compose_form .compose_body:focus-visible { outline: 0 !important; box-shadow: none !important; }
+.content_cell .compose_form > input.btn:not(.smtp_reset) {
+  background: var(--fw-input) !important; border: 1px solid var(--fw-border-strong) !important; color: var(--fw-heading) !important;
+}
+.content_cell .compose_form > input.btn:not(.smtp_reset):hover { background: var(--fw-surface-2) !important; border-color: var(--fw-border-hover) !important; }
