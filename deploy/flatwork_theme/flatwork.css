@@ -1073,3 +1073,21 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
   background: var(--fw-input) !important; border: 1px solid var(--fw-border-strong) !important; color: var(--fw-heading) !important;
 }
 .content_cell .compose_form > input.btn:not(.smtp_reset):hover { background: var(--fw-surface-2) !important; border-color: var(--fw-border-hover) !important; }
+
+/* Compose button icons (site.js wraps the inputs). */
+.compose_form > .fw-input-icon { position: relative; display: inline-flex; flex: none; margin: 16px 0 0 8px !important; color: var(--fw-heading); }
+.compose_form > .fw-input-icon > input.btn { margin: 0 !important; height: 40px; padding-left: 34px; }
+.compose_form > .fw-input-icon::before {
+  content: attr(data-icon); position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 1;
+  font: 16px/1 var(--fw-icon); font-feature-settings: "liga"; pointer-events: none;
+}
+.compose_form > .fw-input-icon-compose_sign { order: 2; margin-left: auto !important; }
+.compose_form > .fw-input-icon-compose_attach_button { order: 3; }
+.compose_form > .fw-input-icon-smtp_reset { order: 4; color: var(--fw-text); }
+.compose_form > .fw-input-icon-smtp_save { order: 5; }
+.content_cell .compose_form > .fw-input-icon > input.btn:not(.smtp_reset) {
+  background: var(--fw-input) !important; border: 1px solid var(--fw-border-strong) !important; color: var(--fw-heading) !important;
+}
+.content_cell .compose_form > .fw-input-icon > input.btn:not(.smtp_reset):hover { background: var(--fw-surface-2) !important; }
+.content_cell .compose_form > .fw-input-icon > input.smtp_reset { background: transparent !important; border-color: transparent !important; color: var(--fw-text) !important; }
+.content_cell .compose_form > .fw-input-icon > input.smtp_reset:hover { background: var(--fw-surface-2) !important; }

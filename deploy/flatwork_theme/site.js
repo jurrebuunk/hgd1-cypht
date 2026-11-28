@@ -37,3 +37,29 @@
         }
     });
 })();
+
+/* Compose: Sign, Attach, Reset and Save are <input> buttons, which can't hold
+ * an icon; wrap each in a span that draws one (flatwork.css). The input is
+ * moved, not copied, so Cypht's click handlers stay on it. */
+(function () {
+    var icons = {
+        compose_sign: 'verified_user',
+        compose_attach_button: 'attach_file',
+        smtp_reset: 'restart_alt',
+        smtp_save: 'save'
+    };
+    function wrap() {
+        Object.keys(icons).forEach(function (cls) {
+            var inputs = document.querySelectorAll('.compose_form > input.' + cls);
+            for (var i = 0; i < inputs.length; i++) {
+                var span = document.createElement('span');
+                span.className = 'fw-input-icon fw-input-icon-' + cls;
+                span.setAttribute('data-icon', icons[cls]);
+                inputs[i].parentNode.insertBefore(span, inputs[i]);
+                span.appendChild(inputs[i]);
+            }
+        });
+    }
+    new MutationObserver(wrap).observe(document.documentElement, { childList: true, subtree: true });
+    wrap();
+})();
