@@ -399,7 +399,7 @@ main.content_cell > .row { margin: 0; }
 
 /* Brand bar: Cypht's logo becomes the mark and the name. */
 .folder_list .menu_home {
-  position: sticky; top: 0; z-index: 3;
+  position: sticky; top: 0; z-index: 5;
   display: flex; align-items: center; gap: 10px;
   flex: none; height: 60px; margin: 0 -12px 12px; padding: 0 12px 0 20px;
   background: var(--fw-surface); border-bottom: 1px solid var(--fw-border);
@@ -419,6 +419,7 @@ main.content_cell > .row { margin: 0; }
 .folder_list .folders, .folder_list .inner_list {
   display: flex; flex-direction: column; gap: 2px;
   margin: 0 !important; padding: 0;
+  z-index: auto; /* Cypht puts .folders at 1000, over the brand bar and footer */
 }
 .folder_list .main > .folders { padding-bottom: 8px; margin-bottom: 2px !important; border-bottom: 1px solid var(--fw-border); }
 /* Alphabetical, search on top, as in the design. */
@@ -466,7 +467,7 @@ main.content_cell > .row { margin: 0; }
 .folder_list .flagged_count:empty { display: none; }
 
 /* Search, the first item. */
-.folder_list .menu_search { padding: 0 !important; margin-bottom: 10px !important; min-height: 0; background: none !important; }
+.folder_list .menu_search { position: static; padding: 0 !important; margin-bottom: 10px !important; min-height: 0; background: none !important; }
 .folder_list .menu_search form, .folder_list .menu_search .input-group { display: flex; width: 100%; }
 .folder_list .menu_search .input-group { position: relative; }
 .folder_list .menu_search .input-group-text {
@@ -530,7 +531,7 @@ main.content_cell > .row { margin: 0; }
 
 /* Footer: Logout, Reload; the collapse button goes to the brand bar. */
 .folder_list .sidebar-footer {
-  position: fixed; left: 0; bottom: 0; z-index: 3;
+  position: fixed; left: 0; bottom: 0; z-index: 5;
   width: calc(var(--nav-size) - 41px);
   display: flex; align-items: center; justify-content: space-between;
   margin: 0; padding: 10px 12px;
@@ -690,6 +691,7 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
   background: var(--fw-surface);
   border: 1px solid var(--fw-border); border-radius: var(--fw-r-md);
   border-collapse: separate !important; border-spacing: 0; overflow: hidden;
+  padding: 0 !important;
   font-size: 13px;
 }
 .message_table > :not(caption) > * > * { background: transparent !important; box-shadow: none !important; }
@@ -706,6 +708,8 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
 }
 .message_table tbody tr:last-child td { border-bottom: 0 !important; }
 .message_table tbody tr:hover td { background: var(--fw-surface-2) !important; }
+.message_table tbody tr { cursor: pointer; }
+.message_table td.source .bi { display: none; }
 .message_table td.checkbox_cell { width: 44px; padding-right: 0 !important; }
 .checkbox_cell input[type="checkbox"] { display: none !important; }
 .message_table .checkbox_cell label {
@@ -730,13 +734,28 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
 .message_table .s_pre { color: var(--fw-muted); font-weight: 500; }
 .message_table tr.selected_row td, .message_table tr:has(input:checked) td { background: var(--fw-surface-2) !important; }
 .empty_list, .nux_empty_combined_view { padding: 24px; color: var(--fw-muted); font-size: 13px; }
-.page_links, .pagination { gap: 4px; padding: 12px 24px; }
+.message_list .pagination {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px !important;
+  margin: 0 !important; padding: 0 0 12px;
+  color: var(--fw-muted); font: 400 12px/1 var(--fw-mono);
+}
+.message_list .message_table + .pagination { padding: 12px 0 0; }
+.message_list .pagination .current { color: var(--fw-heading); }
+.message_list .pagination .btn {
+  width: 32px; height: 32px; padding: 0;
+  border-radius: var(--fw-r-sm) !important;
+  background: var(--fw-input) !important; border: 1px solid var(--fw-border-strong) !important;
+  color: var(--fw-heading) !important;
+}
+.message_list .pagination .btn:hover:not(:disabled) { background: var(--fw-surface-2) !important; border-color: var(--fw-border-hover) !important; }
+.message_list .pagination .btn:disabled, .message_list .pagination .btn.disabled { opacity: .4; }
+.message_list .pagination .btn .bi::before { font-size: 18px; }
 
 /* ---------- Message ---------- */
 
 .msg_text {
   display: flex; flex-direction: column; gap: 20px;
-  max-width: 1168px; margin: 0 auto; padding: 24px !important;
+  max-width: none; margin: 0; padding: 24px !important;
   background: transparent !important; color: var(--fw-text) !important;
 }
 .msg_text > .container-fluid,
@@ -748,8 +767,13 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
 .msg_text > .container-fluid { padding: 20px 24px !important; margin: 0; color: var(--fw-text) !important; }
 
 /* Headers: a two-column list. */
+.msg_text .long_header { display: none; }
+.msg_text .small_header,
+.msg_text .long_header[style*="display: block"], .msg_text .long_header[style*="display: flex"], .msg_text .long_header[style*="display: grid"] {
+  display: grid !important;
+}
 .msg_text .small_header, .msg_text .long_header {
-  display: grid !important; grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: 120px minmax(0, 1fr);
   margin: 0 !important; padding: 0 !important;
   font-size: 13px;
 }

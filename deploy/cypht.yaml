@@ -131,6 +131,7 @@ spec:
                   items:
                     - { key: setup.php, path: setup.php }
                     - { key: modules.php, path: modules.php }
+                    - { key: site.js, path: site.js }
                     - { key: flatwork.css, path: assets/flatwork.css }
                     - { key: bootstrap.css, path: bootstrap.css }
               - configMap:
