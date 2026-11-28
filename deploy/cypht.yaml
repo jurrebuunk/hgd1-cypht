@@ -60,11 +60,13 @@ spec:
             # off its cookies; php-fpm passes this to $_SERVER (nginx only
             # sets HTTPS when it has TLS itself).
             - { name: HTTPS, value: "on" }
-            # Upstream's defaults without developer (debug pages), and ours
+            # Upstream's defaults without developer (debug pages) and calendar
+            # (not used; Contacts stays for address suggestions, hidden in the
+            # menu by flatwork_theme), and ours
             # last: keycloak_login replaces core's login handler and form,
             # flatwork_theme adds the Flatwork theme (after themes).
             - name: CYPHT_MODULES
-              value: core,contacts,local_contacts,feeds,imap,smtp,account,idle_timer,calendar,themes,nux,history,saved_searches,advanced_search,highlights,profiles,inline_message,imap_folders,keyboard_shortcuts,tags,brute_force,keycloak_login,flatwork_theme
+              value: core,contacts,local_contacts,feeds,imap,smtp,account,idle_timer,themes,nux,history,saved_searches,advanced_search,highlights,profiles,inline_message,imap_folders,keyboard_shortcuts,tags,brute_force,keycloak_login,flatwork_theme
             # Flatwork until someone picks another theme in Settings.
             - { name: DEFAULT_SETTING_THEME, value: flatwork }
             # Sign in with buunk (keycloak_login/modules.php): client cypht in

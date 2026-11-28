@@ -977,3 +977,93 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
 /* Settings save themselves (keycloak_login autosave): no reminder icon and
  * no Save item. The Save page itself still works. */
 .unsaved_icon, .save_reminder, .folder_list .menu_save, .navbar-popover .menu_save { display: none !important; }
+
+/* ---------- Compose ---------- */
+
+/* Full width, as the design; Cypht centres it in a narrow column. */
+.content_cell .container:has(.compose_form) { max-width: none; padding: 0; }
+.content_cell .container:has(.compose_form) .col { flex: 0 0 100%; max-width: none; }
+.compose_form {
+  display: flex !important; flex-wrap: wrap; align-items: center;
+  padding: 24px !important;
+}
+.compose_form > * { flex: 0 0 100%; margin: 0 !important; }
+.compose_form > input[type="hidden"] { display: none; }
+
+/* The message card: To, Cc/Bcc, Subject and the text, always white like the
+ * email body (most mail is written on white). */
+.compose_form > .to_outer, .compose_form > .recipient_fields,
+.compose_form > .form-floating:has(.compose_subject), .compose_form > .form-floating:has(.compose_body),
+.compose_form > .uploaded_files {
+  --fw-heading: #1b1818; --fw-text: #3a3535; --fw-muted: #625c5c; --fw-border: #e4e0e0;
+  --fw-border-strong: #d3cdcd; --fw-surface-2: #f1efef; --fw-input: #ffffff; --fw-bg: #f6f5f5;
+  background: #ffffff; color-scheme: light;
+  border-left: 1px solid var(--fw-border); border-right: 1px solid var(--fw-border);
+}
+.compose_form > .to_outer { border-top: 1px solid var(--fw-border); border-radius: var(--fw-r-md) var(--fw-r-md) 0 0; }
+.compose_form > .form-floating:has(.compose_body) { border-bottom: 1px solid var(--fw-border); border-radius: 0 0 var(--fw-r-md) var(--fw-r-md); overflow: hidden; }
+.compose_form > .uploaded_files:not(:empty) { border-top: 0; }
+.compose_form > .uploaded_files:empty { display: none; }
+
+.compose_form .compose_container {
+  position: relative; display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px;
+  min-height: 52px; margin: 0 !important; padding: 0 52px 0 20px !important;
+  background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--fw-border) !important;
+  border-radius: 0 !important; box-shadow: none !important;
+}
+.compose_form .compose_container:focus-within, .compose_form .form-floating:has(.compose_subject):focus-within { background: var(--fw-bg) !important; }
+.compose_form .compose_container input {
+  flex: 1; min-width: 160px; width: auto !important; height: 50px;
+  border: 0; background: transparent; outline: 0; box-shadow: none;
+  font: 400 14px var(--fw-font); color: var(--fw-heading);
+}
+.compose_form .compose_container input::placeholder, .compose_form .compose_subject::placeholder, .compose_form .compose_body::placeholder { color: var(--fw-muted) !important; opacity: 1; }
+.compose_form .toggle_recipients {
+  position: absolute !important; right: 10px; top: 10px; padding: 0 !important;
+  display: grid; place-content: center; width: 32px; height: 32px; border-radius: var(--fw-r-sm);
+  color: var(--fw-muted) !important; text-decoration: none !important;
+}
+.compose_form .toggle_recipients:hover { background: var(--fw-surface-2); color: var(--fw-heading) !important; }
+.compose_form .toggle_recipients .bi { font-size: 18px !important; }
+.compose_form .toggle_recipients .bi::before { content: "group_add" !important; font-size: 18px; }
+/* Recipients as chips. */
+.compose_form .bubbles { display: contents; }
+.compose_form .bubble {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px;
+  border: 1px solid var(--fw-border-strong); border-radius: var(--fw-r-full);
+  background: var(--fw-input); color: var(--fw-heading); font-size: 13px;
+}
+
+.compose_form .form-floating:has(.compose_subject) > label,
+.compose_form .form-floating:has(.compose_body) > label { display: none; }
+.compose_form .compose_subject, .compose_form .compose_body {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; outline: 0 !important; color: var(--fw-heading) !important;
+}
+.compose_form .compose_subject { height: 52px !important; min-height: 52px; padding: 0 20px !important; font-size: 14px; border-bottom: 1px solid var(--fw-border) !important; }
+.compose_form .compose_body { display: block; min-height: 380px !important; padding: 20px !important; font: 400 14px/1.6 var(--fw-font); resize: vertical; }
+.compose_form .ke-container { border: 0 !important; border-radius: 0; }
+
+/* Sending account: a labelled select. */
+.compose_form > .form-floating:has(select) { margin-top: 16px !important; }
+.compose_form > .form-floating:has(select) > .form-select { height: 58px; padding: 26px 40px 8px 14px; font-size: 14px; }
+.compose_form > .form-floating:has(select) > label { padding: 9px 14px; font-size: 12px; color: var(--fw-muted); transform: none !important; opacity: 1 !important; }
+.compose_form > .form-floating:has(select) > label::after { display: none; }
+
+/* Send on the left; Sign, Attach, Reset, Save on the right. */
+.compose_form > .btn-group, .compose_form > .btn { flex: none; margin-top: 16px !important; height: 40px; float: none !important; }
+.compose_form > .btn-group { order: 1; }
+.compose_form > .compose_sign { order: 2; margin-left: auto !important; }
+.compose_form > .compose_attach_button { order: 3; margin-left: 8px !important; }
+.compose_form > .smtp_reset { order: 4; margin-left: 8px !important; background: transparent !important; border-color: transparent !important; color: var(--fw-text) !important; }
+.compose_form > .smtp_reset:hover { background: var(--fw-surface-2) !important; }
+.compose_form > .smtp_save { order: 5; margin-left: 8px !important; }
+.compose_form .btn-group .btn { height: 40px; margin: 0 !important; }
+.compose_form .smtp_send_placeholder { padding: 0 20px; font-size: 14px; border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.compose_form .smtp_send_placeholder::before { content: "send"; font: 16px/1 var(--fw-icon); font-feature-settings: "liga"; }
+.compose_form .smtp_schedule_send { width: 32px; padding: 0; border-left: 1px solid rgb(255 255 255 / .25) !important; border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+.compose_form .smtp_schedule_send::after { margin: 0 !important; color: inherit; }
+
+/* ---------- Hidden: Contacts (kept for address suggestions) ---------- */
+
+.folder_list .menu_contacts, .folder_list .menu_calendar { display: none !important; }
