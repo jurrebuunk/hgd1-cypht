@@ -957,3 +957,23 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
 .mobile .list_controls .imap_keyword, .mobile .list_controls #search_terms { width: 100% !important; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- Message header icons and the save reminder ---------- */
+
+/* Tags and Add contact: Cypht pins them to the page corner; centre them in
+ * the 60px header bar as icon buttons, as in the design. */
+.msg_text .tag_icon, .msg_text .add_contact_row > a {
+  display: grid; place-content: center;
+  width: 32px; height: 32px; border-radius: var(--fw-r-sm);
+  color: var(--fw-text) !important; font-size: 18px !important;
+  cursor: pointer; text-decoration: none !important;
+}
+.msg_text .tag_icon:hover, .msg_text .add_contact_row > a:hover { background: var(--fw-surface-2); color: var(--fw-heading) !important; }
+.msg_text .tag_icon::before, .msg_text .add_contact_row > a .bi::before { font-size: 18px; }
+.msg_text .add_contact_row > a .bi { font-size: 18px !important; color: inherit; }
+.msg_text .add_contact_row { top: 14px !important; right: 24px !important; padding: 0 !important; gap: 4px !important; z-index: 6 !important; }
+.msg_text .tag_icon { position: absolute !important; top: 14px !important; right: 60px !important; z-index: 6; }
+
+/* Settings save themselves (keycloak_login autosave): no reminder icon and
+ * no Save item. The Save page itself still works. */
+.unsaved_icon, .save_reminder, .folder_list .menu_save, .navbar-popover .menu_save { display: none !important; }
