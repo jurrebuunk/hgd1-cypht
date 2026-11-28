@@ -849,13 +849,13 @@ nav.collapsed .folder_list .sidebar-footer .bi::before { font-size: 20px; }
  * and Show Source on the right. */
 .msg_actions > div:nth-child(2), .msg_actions #extra-header-buttons { display: contents !important; }
 .msg_actions > div:first-child { order: 98; }
-.msg_actions #show_message_source { order: 99; }
 .msg_actions .reply_all_link.disabled_link { display: none; }
 .msg_actions .hide { display: none !important; }
 
 /* Body. */
 .msg_text .msg_text_inner {
   padding: 28px 32px; font-size: 14px; line-height: 1.6; color: var(--fw-text);
+  font-family: var(--fw-font); /* Cypht sets monospace on .msg_text */
   overflow-x: auto;
 }
 .msg_text .msg_plain_part { font: 400 14px/1.6 var(--fw-font); white-space: pre-wrap; color: var(--fw-text); }
