@@ -41,6 +41,13 @@ adds the pages `keycloak_login`, `keycloak_callback` and `keycloak_link`.
 The mailbox password form stays folded under the button, for when Keycloak
 is down.
 
+**Settings save themselves** for sessions started with Sign in with buunk
+(handler `keycloak_autosave`): Cypht keeps changes in the session until
+they're saved with the login password, and we have that password, so
+pending changes are saved at the start of the next request. Only while the
+stored password is the one the session logged in with (a keyed hash in the
+session); otherwise the Save page works as upstream.
+
 **Who can reach it at all:** it isn't public. The Cloudflare Gateway rules
 for the hostname route `mail.buunk.org` on the tunnel `hgd1-internal`
 (hgd1-k8s, Internal access) decide that. For now that's only me (rule 1100).
